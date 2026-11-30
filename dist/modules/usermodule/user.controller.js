@@ -132,9 +132,30 @@ userrouter.post(userRoutes.uploadfiles, auth, uploadfile("/users", 1).array("fil
     if (!files || files.length === 0) {
         throw new Error("Files not found");
     }
+    if (!req.user) {
+        throw new Error("User not found");
+    }
     const uploaded = await uploadFiles(files, `/users/${req.user._id}`);
+    const userFiles = uploaded.map((file) => {
+        if (!file.fileId ||
+            !file.name ||
+            !file.url ||
+            !file.filePath) {
+            throw new Error("Invalid ImageKit file response");
+        }
+        return {
+            fileId: file.fileId,
+            name: file.name,
+            url: file.url,
+            filePath: file.filePath,
+            fileType: file.fileType,
+            size: file.size,
+        };
+    });
+    req.user.files.push(...userFiles);
+    await req.user.save();
     res.success({
-        files: uploaded
+        files: userFiles
     }, "Files uploaded successfully");
 });
 //my notes //

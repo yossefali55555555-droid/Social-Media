@@ -202,15 +202,46 @@ userrouter.post(
             throw new Error("Files not found");
         }
 
+        if (!req.user) {
+            throw new Error("User not found");
+        }
+
         const uploaded = await uploadFiles(
-        files,
-        `/users/${req.user!._id}`
+            files,
+            `/users/${req.user._id}`
         );
 
-          res.success({
-             files: uploaded
-          }, "Files uploaded successfully");
+        const userFiles = uploaded.map((file) => {
 
+            if (
+                !file.fileId ||
+                !file.name ||
+                !file.url ||
+                !file.filePath
+            ) {
+                throw new Error("Invalid ImageKit file response");
+            }
+
+            return {
+                fileId: file.fileId,
+                name: file.name,
+                url: file.url,
+                filePath: file.filePath,
+                fileType: file.fileType,
+                size: file.size,
+            };
+        });
+
+        req.user.files.push(...userFiles);
+
+        await req.user.save();
+
+        res.success(
+            {
+                files: userFiles
+            },
+            "Files uploaded successfully"
+        );
     }
 );
 
