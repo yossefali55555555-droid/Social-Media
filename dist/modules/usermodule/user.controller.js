@@ -6,6 +6,7 @@ import { appendFile } from "fs";
 import { usermodel } from "../../DB/models/user.model.js";
 import { uploadfile } from "../../utils/multer.js";
 import { toFile } from "@imagekit/nodejs";
+import { uploadFiles } from "../../utils/imageKit/upload.service.js";
 import { imagekit } from "../../utils/imageKit/imagekit.js";
 const userrouter = Router();
 export const userRoutes = {
@@ -21,7 +22,8 @@ export const userRoutes = {
     resendconfirmemail: "/resendotp",
     confirmemail: "/confirm",
     logout: "/logout1",
-    logoutall: "/logoutall"
+    logoutall: "/logoutall",
+    uploadfiles: "/upload/files",
 };
 userrouter.post(userRoutes.signup, async (req, res) => {
     const { body } = req;
@@ -124,6 +126,16 @@ userrouter.post(userRoutes.logoutall, auth, async (req, res) => {
     }
     const data = await usersignup.logoutall(_id);
     res.success(data, "Logged out from all devices successfully");
+});
+userrouter.post(userRoutes.uploadfiles, auth, uploadfile("/users", 1).array("files", 5), async (req, res) => {
+    const files = req.files;
+    if (!files || files.length === 0) {
+        throw new Error("Files not found");
+    }
+    const uploaded = await uploadFiles(files, `/users/${req.user._id}`);
+    res.success({
+        files: uploaded
+    }, "Files uploaded successfully");
 });
 //my notes //
 userrouter.get("/hooks", async (req, res) => {

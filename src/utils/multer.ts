@@ -44,7 +44,11 @@ export const uploadfile = (dest: string = "./uploads", choice: number = 2) => {
             break;
     }
 
-    return multer({
-        storage
-    });
+   return multer({
+    storage,
+    limits: {
+        fileSize: 100 * 1024 * 1024,
+        files: 5
+    }
+});
 };
