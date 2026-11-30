@@ -1,8 +1,17 @@
 import { model, Schema, Types, type HydratedDocument } from "mongoose";
-import { genderenum, providerenum, roleenum, type Iuser } from "../../modules/usermodule/user.types.js";
+import { genderenum, providerenum, roleenum, type Iuser , type IUserFile } from "../../modules/usermodule/user.types.js";
 import { decryption, encryption } from "../../utils/security/encryption.js";
 import { createhash } from "../../utils/security/hash.js";
 
+const fileschema = new Schema<IUserFile>({
+    fileId:{ type:String, required:true },
+    name:{ type:String, required:true },
+    url:{ type:String, required:true },
+    filePath:{ type:String, required:true },
+    fileType:String,
+    size:Number,
+    thumbnail:String
+},{ _id:false })
 
 const userschema = new Schema <Iuser> ({
      username:{
@@ -35,6 +44,10 @@ const userschema = new Schema <Iuser> ({
     age : Number,
     profileimage:{
         type:String
+    },
+      files:{              
+        type:[fileschema],
+        default:[]
     },
     gender:{
         type:Number,

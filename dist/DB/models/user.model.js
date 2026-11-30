@@ -2,6 +2,15 @@ import { model, Schema, Types } from "mongoose";
 import { genderenum, providerenum, roleenum } from "../../modules/usermodule/user.types.js";
 import { decryption, encryption } from "../../utils/security/encryption.js";
 import { createhash } from "../../utils/security/hash.js";
+const fileschema = new Schema({
+    fileId: { type: String, required: true },
+    name: { type: String, required: true },
+    url: { type: String, required: true },
+    filePath: { type: String, required: true },
+    fileType: String,
+    size: Number,
+    thumbnail: String
+}, { _id: false });
 const userschema = new Schema({
     username: {
         type: String,
@@ -32,6 +41,10 @@ const userschema = new Schema({
     age: Number,
     profileimage: {
         type: String
+    },
+    files: {
+        type: [fileschema],
+        default: []
     },
     gender: {
         type: Number,

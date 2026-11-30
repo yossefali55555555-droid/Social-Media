@@ -30,3 +30,8 @@ export class loggedout extends AppError {
         super("you logged out", 400);
     }
 }
+export class filenotfound extends AppError {
+    constructor(msg = "file not found in ImageKit") {
+        super(msg, 404);
+    }
+}
