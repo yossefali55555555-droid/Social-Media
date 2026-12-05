@@ -1,4 +1,4 @@
-import type { Types } from "mongoose";
+import type { HydratedDocument, Types } from "mongoose";
 
 export enum genderenum  {
     male,female
@@ -9,6 +9,12 @@ export enum providerenum {
 export enum roleenum {
     user,admin
 }
+export enum status {
+    pending,
+    approved,
+    rejected
+} 
+
 export interface IUserFile {
     fileId: string
     name: string
@@ -38,3 +44,11 @@ export interface Iuser {
     fullname:string
     deletedAt:Date
 }
+
+
+export interface IFrindrequest {
+    to :Types.ObjectId,
+    from :Types.ObjectId,
+    status : status 
+}
+export type  IFrindrequest1 =HydratedDocument <IFrindrequest>

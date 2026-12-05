@@ -1,18 +1,18 @@
-import { string } from "zod";
+import { OAuth2Client } from "google-auth-library";
+import jwt from "jsonwebtoken";
+import { nanoid } from "nanoid";
+import { access, clientid, refresh } from "../../config/config.js";
+import { FriendRequestModel } from "../../DB/models/friendrequest.js";
 import { usermodel } from "../../DB/models/user.model.js";
 import { redisconn } from "../../DB/redis.connection.js";
+import { decodetoken, tokenenum } from "../../middleware/auth.middleware.js";
 import { random1 } from "../../utils/email/createOTP.js";
 import { emailTemplate } from "../../utils/email/emailTemplate.js";
 import { sendemail } from "../../utils/email/sendemail.js";
-import { AppError, badrequest, invalidcred, loggedout, usernotfound } from "../../utils/error.handle.js";
+import { badrequest, invalidcred, loggedout, usernotfound } from "../../utils/error.handle.js";
 import { attemps, attemps2, block, block2, blockcount, blockcount2, confirmemailkey, confirmemailkey2, resend, resend2, session, sessionperfix, userprefix, userprefix2 } from "../../utils/redis-services.js";
 import { createhash, ismatch } from "../../utils/security/hash.js";
-import { nanoid } from "nanoid";
-import jwt from "jsonwebtoken";
-import { access, clientid, refresh } from "../../config/config.js";
-import { decodetoken, tokenenum } from "../../middleware/auth.middleware.js";
-import { OAuth2Client } from "google-auth-library";
-import { providerenum } from "./user.types.js";
+import { providerenum, status } from "./user.types.js";
 const client = new OAuth2Client();
 export const bcounts = (count) => {
     const blockmin = [5, 15, 60, 300, 1440];
@@ -327,6 +327,38 @@ class userservices {
             throw new loggedout();
         }
         return "logout done ^^";
+    };
+    friendrequest = async (to, from) => {
+        const isTo = await usermodel.findById(to);
+        if (!to) {
+            throw new Error("user not found");
+        }
+        const data = await FriendRequestModel.create({
+            to,
+            from
+        });
+        return data;
+    };
+    getallrequests = async (userid) => {
+        const data = await FriendRequestModel.find({
+            $or: [
+                { to: userid },
+                { from: userid }
+            ],
+            status: status.pending
+        }).populate([
+            {
+                path: "from",
+                match: { _id: { $ne: userid } },
+                select: "username email profileImage"
+            },
+            {
+                path: "to",
+                match: { _id: { $ne: userid } },
+                select: "username email profileImage"
+            }
+        ]);
+        return data;
     };
 }
 export const usersignup = new userservices();

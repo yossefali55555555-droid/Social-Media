@@ -8,6 +8,7 @@ import { uploadfile } from "../../utils/multer.js";
 import { toFile } from "@imagekit/nodejs";
 import { uploadFiles } from "../../utils/imageKit/upload.service.js";
 import { imagekit } from "../../utils/imageKit/imagekit.js";
+import type { Types } from "mongoose";
 const userrouter = Router()
 export const userRoutes ={
     base:"/users",
@@ -24,6 +25,8 @@ export const userRoutes ={
     logout:"/logout1",
     logoutall:"/logoutall",
     uploadfiles: "/upload/files",
+    friendrequest : "/friend-request",
+    getFriendRequests:"/getFR"
 }
 
 
@@ -244,6 +247,21 @@ userrouter.post(
         );
     }
 );
+userrouter.post(userRoutes.friendrequest, auth, async (req, res) => {
+    const { _id } = req.user!;
+
+    if (!_id) {
+        throw new Error("User ID is required");
+    }
+
+    const data = await usersignup.friendrequest(req.body.to,_id);
+
+    res.success(data, "friend request sent succesfully");
+});
+userrouter.get(userRoutes.getFriendRequests,auth,async(req,res)  =>{
+    const data = await usersignup.getallrequests(req.user?._id as Types.ObjectId)
+    res.success(data, "all friend requests");
+})
 
 //my notes //
 userrouter.get("/hooks",async(req,res)  =>{
