@@ -10,7 +10,7 @@ import { decodetoken, tokenenum } from "../../middleware/auth.middleware.js";
 import { random1 } from "../../utils/email/createOTP.js";
 import { emailTemplate } from "../../utils/email/emailTemplate.js";
 import { sendemail } from "../../utils/email/sendemail.js";
-import { badrequest, invalidcred, loggedout, usernotfound } from "../../utils/error.handle.js";
+import { AppError, badrequest, invalidcred, loggedout, usernotfound } from "../../utils/error.handle.js";
 import { attemps, attemps2, block, block2, blockcount, blockcount2, confirmemailkey, confirmemailkey2, resend, resend2, session, sessionperfix, userprefix, userprefix2 } from "../../utils/redis-services.js";
 import { createhash, ismatch } from "../../utils/security/hash.js";
 import { providerenum, status } from "./user.types.js";
@@ -344,7 +344,7 @@ logoutall = async(userid:string | Types.ObjectId)=>{
 }
 friendrequest = async(to:Types.ObjectId|string,from :Types.ObjectId)=>{
     const isTo = await usermodel.findById(to)
-    if(!to){
+    if(!isTo){
         throw new Error ("user not found")
     }
     const data = await FriendRequestModel.create({
@@ -373,6 +373,21 @@ getallrequests = async(userid:Types.ObjectId)=>{
     }
 ]);
 return data
+}
+friendRequestResponse = async (userid:Types.ObjectId,frinedrequestID:Types.ObjectId,status1:status.approved|status.rejected)=>{
+     const friendrequest = await FriendRequestModel.findOne({
+        _id:frinedrequestID,
+        to:userid
+     })
+        if (!friendrequest) {
+        throw new AppError("Friend request not found", 404)
+    }
+     if(friendrequest.status!==status.pending) {
+        throw new AppError("you are approved this or reject aleardy",400)
+     }
+     friendrequest.status =status1
+     await friendrequest.save()
+     return friendrequest
 }
 }
 

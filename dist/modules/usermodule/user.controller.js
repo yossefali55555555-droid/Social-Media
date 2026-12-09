@@ -25,7 +25,8 @@ export const userRoutes = {
     logoutall: "/logoutall",
     uploadfiles: "/upload/files",
     friendrequest: "/friend-request",
-    getFriendRequests: "/getFR"
+    getFriendRequests: "/getFR",
+    approveorreject: "/aORrFriends"
 };
 userrouter.post(userRoutes.signup, async (req, res) => {
     const { body } = req;
@@ -171,6 +172,15 @@ userrouter.post(userRoutes.friendrequest, auth, async (req, res) => {
 userrouter.get(userRoutes.getFriendRequests, auth, async (req, res) => {
     const data = await usersignup.getallrequests(req.user?._id);
     res.success(data, "all friend requests");
+});
+userrouter.patch(userRoutes.approveorreject, auth, async (req, res) => {
+    const { _id } = req.user;
+    if (!_id) {
+        throw new Error("User ID is required");
+    }
+    const { friendrequestID, status } = req.body;
+    const data = await usersignup.friendRequestResponse(_id, friendrequestID, status);
+    res.success(data, "Friend request response updated successfully");
 });
 //my notes //
 userrouter.get("/hooks", async (req, res) => {

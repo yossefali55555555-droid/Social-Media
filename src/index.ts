@@ -5,6 +5,9 @@ import { PORT } from "./config/config.js"
 import { redisconn } from "./DB/redis.connection.js"
 import { usermodel } from "./DB/models/user.model.js"
 import type { IError } from "./utils/error.handle.js"
+import postrouter from "./modules/postmodule/post.controller.js"
+import { postRoutes } from "./modules/postmodule/post.controller.js"
+import commentrouter, { commentRoutes } from "./modules/commentmodule/comment.controller.js"
 const app = express()
 app.use(express.json())
 await Dbconnection()
@@ -19,6 +22,8 @@ app.use((req:Request,res:Response,next:NextFunction)=>{
         next()
 })
 app.use(userRoutes.base,userrouter)
+app.use(postRoutes.base,postrouter)
+app.use(commentRoutes.base,commentrouter)
 app.use("/uploads",express.static("./uploads"))
 app.use((err:IError,req:Request,res:Response,next:NextFunction)=>{
     const status = err?.status || 500
