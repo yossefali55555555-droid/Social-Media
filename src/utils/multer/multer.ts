@@ -1,7 +1,26 @@
 
 import multer, { diskStorage } from "multer";
 import fs from "fs/promises";
-
+import { fileTypeFromBuffer, fileTypeFromFile } from "file-type";
+import { AppError } from "../error.handle.js";
+export const imageMimeTypes = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/gif',
+    'image/svg+xml',
+    'image/avif',
+    'image/apng',
+    'image/bmp',
+    'image/tiff',
+    'image/x-icon',
+    'image/vnd.microsoft.icon',
+    'image/heic',
+    'image/heif',
+]
+export enum storageenum  {
+    hard,memory
+}
 export const uploadfile = (dest: string = "./uploads", choice: number = 2) => {
 
     let storage;
@@ -49,6 +68,6 @@ export const uploadfile = (dest: string = "./uploads", choice: number = 2) => {
     limits: {
         fileSize: 100 * 1024 * 1024,
         files: 5
-    }
+    },
 });
 };

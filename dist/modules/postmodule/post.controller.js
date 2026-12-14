@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { auth } from "../../middleware/auth.middleware.js";
-import { uploadfile } from "../../utils/multer.js";
+import { uploadfile } from "../../utils/multer/multer.js";
 import { postservice } from "./post.service.js";
 import { MAX_POST_FILES } from "./post.validation.js";
 const postrouter = Router();

@@ -4,10 +4,11 @@ import { auth } from "../../middleware/auth.middleware.js";
 import { usersignup } from "./user.service.js";
 import { appendFile } from "fs";
 import { usermodel } from "../../DB/models/user.model.js";
-import { uploadfile } from "../../utils/multer.js";
+import { storageenum, uploadfile } from "../../utils/multer/multer.js";
 import { toFile } from "@imagekit/nodejs";
 import { uploadFiles } from "../../utils/imageKit/upload.service.js";
 import { imagekit } from "../../utils/imageKit/imagekit.js";
+import { filecheck } from "../../utils/multer/filecheck.js";
 const userrouter = Router();
 export const userRoutes = {
     base: "/users",
@@ -41,7 +42,7 @@ userrouter.post(userRoutes.login, async (req, res) => {
 userrouter.get(userRoutes.me, auth, async (req, res) => {
     res.success(req.user);
 });
-userrouter.post(userRoutes.uploadfile, auth, uploadfile("/users", 2).single("image"), async (req, res) => {
+userrouter.post(userRoutes.uploadfile, auth, uploadfile("/users", 2).single("image"), filecheck(storageenum.memory), async (req, res) => {
     if (!req.file) {
         throw new Error("File not found");
     }

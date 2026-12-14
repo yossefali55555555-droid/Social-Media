@@ -7,6 +7,8 @@ import { usermodel } from "./DB/models/user.model.js";
 import postrouter from "./modules/postmodule/post.controller.js";
 import { postRoutes } from "./modules/postmodule/post.controller.js";
 import commentrouter, { commentRoutes } from "./modules/commentmodule/comment.controller.js";
+import { graphql, GraphQLObjectType, GraphQLSchema, GraphQLString } from "graphql";
+import { createHandler } from "graphql-http/lib/use/express";
 const app = express();
 app.use(express.json());
 await Dbconnection();
@@ -31,6 +33,43 @@ app.use((err, req, res, next) => {
         code: err.status
     });
 });
+const schema = new GraphQLSchema({
+    query: new GraphQLObjectType({
+        name: "Query",
+        fields: {
+            hello: {
+                type: GraphQLString,
+                resolve: () => {
+                    return "hello";
+                }
+            },
+            name: {
+                type: GraphQLString,
+                resolve: () => {
+                    return "your name ";
+                }
+            },
+            xyz: {
+                type: GraphQLString,
+                resolve: () => {
+                    return "good";
+                }
+            }
+        }
+    }),
+    mutation: new GraphQLObjectType({
+        name: "bla",
+        fields: {
+            hello: {
+                type: GraphQLString,
+                resolve: () => {
+                    return "sfad";
+                }
+            }
+        }
+    })
+});
+app.all("/graphQl", createHandler({ schema }));
 app.listen(PORT, () => {
     console.log("the server connected");
 });
